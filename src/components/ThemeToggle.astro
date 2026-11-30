@@ -1,134 +1,16 @@
 ---
-// ThemeToggle component for dark/light theme switching
+interface Props {
+	label: string
+}
+
+const { label } = Astro.props
 ---
 
-<button 
+<button
   data-theme-toggle
-  class="flex items-center justify-center w-10 h-10 rounded-lg bg-grayblue-100 dark:bg-grayblue-700 text-grayblue-700 dark:text-grayblue-200 hover:bg-grayblue-200 dark:hover:bg-grayblue-600 transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-grayblue-800"
-  aria-label="Toggle theme"
-  title="Toggle theme"
+  class="flex items-center justify-center w-10 h-10 rounded-lg bg-grayblue-100 dark:bg-grayblue-700 text-grayblue-700 dark:text-grayblue-200 hover:bg-grayblue-200 dark:hover:bg-grayblue-600 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-grayblue-800"
+  aria-label={label}
+  title={label}
 >
-  <span class="material-symbols-rounded text-xl" data-theme-icon>
-    light_mode
-  </span>
+  <span class="material-symbols-rounded text-xl" data-theme-icon>light_mode</span>
 </button>
-
-<script>
-  // Extend Window interface to include themeManagerInstance
-  // @ts-ignore
-  declare global {
-    interface Window {
-      themeManagerInstance?: ThemeManager;
-    }
-  }
-
-  // Theme management functionality
-  type Theme = 'dark' | 'light'
-
-  class ThemeManager {
-    storageKey = 'theme-preference';
-    mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    boundToggles = new WeakSet();
-    systemThemeListenerAttached = false;
-    
-    constructor() {
-      this.hydrate();
-    }
-    
-    getPreferredTheme(): Theme {
-      const savedTheme = localStorage.getItem(this.storageKey);
-      return savedTheme === 'dark' || savedTheme === 'light'
-        ? savedTheme
-        : this.mediaQuery.matches
-          ? 'dark'
-          : 'light';
-    }
-
-    hydrate() {
-      this.setTheme(this.getPreferredTheme());
-      this.bindThemeToggles();
-      this.attachSystemThemeListener();
-    }
-
-    bindThemeToggles() {
-      const themeToggles = document.querySelectorAll('[data-theme-toggle]');
-      
-      themeToggles.forEach(toggle => {
-        if (this.boundToggles.has(toggle)) {
-          return;
-        }
-
-        toggle.addEventListener('click', () => this.toggleTheme());
-        this.boundToggles.add(toggle);
-      });
-    }
-
-    attachSystemThemeListener() {
-      if (this.systemThemeListenerAttached) {
-        return;
-      }
-
-      this.mediaQuery.addEventListener('change', (event) => {
-        if (!localStorage.getItem(this.storageKey)) {
-          this.setTheme(event.matches ? 'dark' : 'light');
-        }
-      });
-
-      this.systemThemeListenerAttached = true;
-    }
-    
-    toggleTheme() {
-      const currentTheme: Theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-      const newTheme: Theme = currentTheme === 'dark' ? 'light' : 'dark';
-      
-      // Add rotation animation to all theme icons
-      const themeIcons = document.querySelectorAll('[data-theme-icon]');
-      themeIcons.forEach(icon => {
-        icon.classList.add('theme-icon-rotate');
-        
-        // Remove animation class after animation completes
-        setTimeout(() => {
-          icon.classList.remove('theme-icon-rotate');
-        }, 300);
-      });
-      
-      this.setTheme(newTheme);
-      localStorage.setItem(this.storageKey, newTheme);
-    }
-    
-    setTheme(theme: Theme) {
-      const root = document.documentElement;
-      const themeIcons = document.querySelectorAll('[data-theme-icon]');
-      
-      if (theme === 'dark') {
-        root.classList.add('dark');
-        themeIcons.forEach(icon => {
-          icon.textContent = 'dark_mode';
-        });
-      } else {
-        root.classList.remove('dark');
-        themeIcons.forEach(icon => {
-          icon.textContent = 'light_mode';
-        });
-      }
-      
-      // Dispatch custom event for other components to listen to
-      window.dispatchEvent(new CustomEvent('theme-changed', { 
-        detail: { theme } 
-      }));
-    }
-  }
-  
-  // Initialize theme manager only once
-  function initThemeManager() {
-    if (!window.themeManagerInstance) {
-      window.themeManagerInstance = new ThemeManager();
-      return;
-    }
-
-    window.themeManagerInstance.hydrate();
-  }
-  
-  // Initialize on page navigation (for Astro's client-side routing)
-  document.addEventListener('astro:page-load', initThemeManager);
-</script>

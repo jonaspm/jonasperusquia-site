@@ -1,6 +1,5 @@
 [
 	{
-		"id": "servicenow",
 		"accent": "sky",
 		"icon": "deployed_code",
 		"name": {
@@ -52,7 +51,6 @@
 		]
 	},
 	{
-		"id": "leadership",
 		"accent": "amber",
 		"icon": "groups",
 		"name": {
@@ -90,7 +88,6 @@
 		]
 	},
 	{
-		"id": "fullstack",
 		"accent": "violet",
 		"icon": "code",
 		"name": {
@@ -119,7 +116,6 @@
 		]
 	},
 	{
-		"id": "data-cloud",
 		"accent": "emerald",
 		"icon": "cloud",
 		"name": {
@@ -148,7 +144,6 @@
 		]
 	},
 	{
-		"id": "business-ai",
 		"accent": "gold",
 		"icon": "smart_toy",
 		"name": {
@@ -173,7 +168,6 @@
 		]
 	},
 	{
-		"id": "dev-tools",
 		"accent": "rose",
 		"icon": "terminal",
 		"name": {

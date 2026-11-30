@@ -1,0 +1,17 @@
+---
+interface Props {
+	brand: string
+	homeUrl: string
+}
+
+const { brand, homeUrl } = Astro.props
+const [firstName, ...rest] = brand.split(' ')
+---
+
+<a
+  href={`${homeUrl}#home`}
+  class="text-grayblue-900 dark:text-grayblue-100 font-display font-semibold text-lg"
+>
+  {firstName}
+  <span class="text-blue-500 dark:text-blue-300">{rest.join(' ')}</span>
+</a>

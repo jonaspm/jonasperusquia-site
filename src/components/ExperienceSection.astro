@@ -1,6 +1,6 @@
 ---
 import experience from '@/assets/data/experience.json'
-import type { Language } from '@/utils/i18n'
+import type { Language } from '@/config/site'
 import { type ExperienceEntry, formatDateRange, pick } from '@/utils/resume'
 
 interface Props {
@@ -12,9 +12,8 @@ interface Props {
 
 const { title, presentLabel, language } = Astro.props
 
-// Newest first in the JSON; dates render through Intl for the active locale
-// ("Jun 2026 – Present" / "jun 2026 – Actualidad" / "jun 2026 – Nun").
-const entries = (experience as ExperienceEntry[]).map((entry) => ({
+const experienceEntries: ExperienceEntry[] = experience
+const entries = experienceEntries.map((entry) => ({
 	...entry,
 	titleLabel: pick(entry.title, language),
 	locationLabel: pick(entry.location, language),
@@ -23,9 +22,9 @@ const entries = (experience as ExperienceEntry[]).map((entry) => ({
 }))
 ---
 
-<section id="experience" class="py-8 scroll-mt-20 opacity-0">
-  <h2 class="mb-12 text-center font-display text-3xl font-semibold tracking-tight text-grayblue-900 dark:text-grayblue-100 gsap-fade-up transition-colors duration-300">{title}</h2>
-  <ol class="experience-timeline flex flex-col gap-10">
+<section id="experience" class="py-8 scroll-mt-20">
+  <h2 class="mb-12 text-center font-display text-3xl font-semibold tracking-tight text-grayblue-900 dark:text-grayblue-100 gsap-fade-up transition-colors ">{title}</h2>
+  <ol class="flex flex-col gap-10">
     {entries.map((entry) => (
       <li class="grid gap-4 lg:grid-cols-[10rem_1fr] lg:gap-8 gsap-fade-up">
         {/* Date rail: sticky on large screens so the range stays visible
@@ -39,15 +38,13 @@ const entries = (experience as ExperienceEntry[]).map((entry) => ({
           </p>
         </div>
 
-        {/* Spine + dot + content card. The dot is pure utilities (a
-            `.timeline-dot` CSS class would duplicate them); `-left-[7px]`
-            centers the 12px dot on the 2px spine border. */}
+        {/* `-left-[7px]` centers the 12px dot on the 2px spine border. */}
         <div class="relative border-l-2 border-grayblue-200 dark:border-grayblue-700 pl-6">
           <span
-            class="timeline-dot absolute -left-[7px] top-2 size-3 rounded-full bg-blue-500 ring-4 ring-blue-500/15"
+            class="absolute -left-[7px] top-2 size-3 rounded-full bg-blue-500 ring-4 ring-blue-500/15"
             aria-hidden="true"
           ></span>
-          <div class="rounded-card bg-white/80 dark:bg-grayblue-800/70 backdrop-blur-sm border border-grayblue-200/80 dark:border-grayblue-700/60 p-6 shadow-soft transition-[transform,box-shadow,border-color] duration-300 ease-out-soft hover:shadow-lift hover:-translate-y-1">
+          <div class="card-surface card-interactive">
             <h3 class="font-display text-xl font-semibold text-grayblue-900 dark:text-grayblue-100">
               {entry.titleLabel}
             </h3>

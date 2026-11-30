@@ -1,6 +1,4 @@
-import type { MediaValue } from 'emdash'
-
-export type Language = 'en' | 'es' | 'eo'
+import { type Language, SITE } from '@/config/site'
 
 export interface NavigationItem {
 	id: string
@@ -8,37 +6,13 @@ export interface NavigationItem {
 	href?: string
 }
 
-export interface PostViewModel {
-	slug: string
-	title: string
-	category: 'project' | 'article'
-	url?: string
-	// EmDash media shape; rendered through `PostImage` (never a raw URL here).
-	media?: MediaValue | null
-	date?: string
-	summary: string
-	body: string
-	skills: string[]
-}
-
-export interface ProjectViewModel {
-	/** Bare post slug; joined into `/portfolio/{slug}` via `portfolioDetailPath`. */
-	slug: string
-	name: string
-	url: string
-	media: MediaValue | null
-	description: string
-	skills: string[]
-}
-
 export interface Translations {
-	language: Language
-	locale: string
 	navigation: {
 		brand: string
 		items: NavigationItem[]
 		ariaLabel: string
 		languageLabel: string
+		themeLabel: string
 	}
 	home: {
 		title: string
@@ -52,6 +26,7 @@ export interface Translations {
 	bio: {
 		title: string
 		paragraphs: string[]
+		closing: string
 	}
 	skills: {
 		title: string
@@ -102,8 +77,6 @@ export interface Translations {
 
 const translations: Record<Language, Translations> = {
 	en: {
-		language: 'en',
-		locale: 'en_US',
 		navigation: {
 			brand: 'Jonas PM',
 			items: [
@@ -112,16 +85,17 @@ const translations: Record<Language, Translations> = {
 				{ id: 'skills', label: 'Skills' },
 				{ id: 'experience', label: 'Experience' },
 				{ id: 'credentials', label: 'Credentials' },
-				{ id: 'portfolio', label: 'Portfolio', href: '/portfolio' },
+				{ id: 'portfolio', label: 'Portfolio', href: 'portfolio' },
 				{ id: 'contact', label: 'Contact' },
 			],
 			ariaLabel: 'Main navigation',
 			languageLabel: 'Language',
+			themeLabel: 'Toggle theme',
 		},
 		home: {
-			title: 'Jonás Perusquía Morales',
-			role: 'ServiceNow Developer & Technical Lead',
-			subtitle: 'Chief Technology Officer @ Blueway Group',
+			title: SITE.name,
+			role: SITE.role,
+			subtitle: `${SITE.currentTitle} @ ${SITE.employer}`,
 			description:
 				'I lead IT and ServiceNow consulting at Blueway Group — architecture, implementation and advisory — backed by 8+ years of full-stack development, cloud projects, and an MSc in Applied Data Science.',
 			ctaPrimary: 'Get in Touch',
@@ -134,8 +108,9 @@ const translations: Record<Language, Translations> = {
 				"ServiceNow developer and technical leader with hands-on ServiceNow custom development and consulting experience since 2018. Today I'm the Chief Technology Officer at Blueway Group, leading IT and ServiceNow consulting — architecture, implementation and advisory — across client engagements.",
 				'Before Blueway I built ServiceNow customizations and plugins for enterprise clients at Concentrix Catalyst, ProKarma and Gamma Partners, and later led delivery and hired ServiceNow developers at Enerlinq Innovations. Along the way: 8+ years of full-stack web development, cloud projects spanning web, mobile and desktop, and an MSc in Applied Data Science.',
 				'Self-taught and problem-solving by nature, I set technical direction, manage projects end to end, and build collaborative teams where knowledge sharing is the norm.',
-				'Beyond the screen, I find balance in music, sports, and quality time with my family.',
 			],
+			closing:
+				'Beyond the screen, I find balance in music, sports, and quality time with my family.',
 		},
 		skills: {
 			title: 'Skills & Expertise',
@@ -204,8 +179,6 @@ const translations: Record<Language, Translations> = {
 		},
 	},
 	es: {
-		language: 'es',
-		locale: 'es_MX',
 		navigation: {
 			brand: 'Jonas PM',
 			items: [
@@ -217,17 +190,18 @@ const translations: Record<Language, Translations> = {
 				{
 					id: 'portfolio',
 					label: 'Portafolio',
-					href: '/es/portfolio',
+					href: 'portfolio',
 				},
 				{ id: 'contact', label: 'Contacto' },
 			],
 			ariaLabel: 'Navegacion principal',
 			languageLabel: 'Idioma',
+			themeLabel: 'Cambiar tema',
 		},
 		home: {
-			title: 'Jonás Perusquía Morales',
+			title: SITE.name,
 			role: 'Desarrollador de ServiceNow y Líder Técnico',
-			subtitle: 'Director de Tecnología (CTO) @ Blueway Group',
+			subtitle: `Director de Tecnología (CTO) @ ${SITE.employer}`,
 			description:
 				'Lidero la consultoría de TI y ServiceNow en Blueway Group — arquitectura, implementación y asesoría — con más de 8 años de desarrollo full-stack, proyectos en la nube y una maestría en Ciencia de Datos Aplicada.',
 			ctaPrimary: 'Ponte en contacto',
@@ -240,8 +214,9 @@ const translations: Record<Language, Translations> = {
 				'Desarrollador de ServiceNow y líder técnico con experiencia práctica en desarrollo personalizado y consultoría de ServiceNow desde 2018. Hoy soy Director de Tecnología (CTO) en Blueway Group, donde lidero la consultoría de TI y ServiceNow — arquitectura, implementación y asesoría — para diversos clientes.',
 				'Antes de Blueway desarrollé personalizaciones y plugins de ServiceNow para clientes empresariales en Concentrix Catalyst, ProKarma y Gamma Partners, y más tarde lideré la entrega y contraté desarrolladores de ServiceNow en Enerlinq Innovations. En el camino: más de 8 años de desarrollo web full-stack, proyectos en la nube para web, móvil y escritorio, y una maestría en Ciencia de Datos Aplicada.',
 				'Autodidacta y resolutivo por naturaleza, fijo la dirección técnica, gestiono proyectos de principio a fin y construyo equipos colaborativos donde compartir conocimiento es la norma.',
-				'Fuera de la pantalla, encuentro equilibrio en la música, el deporte y el tiempo de calidad con mi familia.',
 			],
+			closing:
+				'Fuera de la pantalla, encuentro equilibrio en la música, el deporte y el tiempo de calidad con mi familia.',
 		},
 		skills: {
 			title: 'Habilidades y experiencia',
@@ -310,8 +285,6 @@ const translations: Record<Language, Translations> = {
 		},
 	},
 	eo: {
-		language: 'eo',
-		locale: 'eo',
 		navigation: {
 			brand: 'Jonas PM',
 			items: [
@@ -320,16 +293,17 @@ const translations: Record<Language, Translations> = {
 				{ id: 'skills', label: 'Kapabloj' },
 				{ id: 'experience', label: 'Sperto' },
 				{ id: 'credentials', label: 'Kvalifikoj' },
-				{ id: 'portfolio', label: 'Portfolio', href: '/eo/portfolio' },
+				{ id: 'portfolio', label: 'Portfolio', href: 'portfolio' },
 				{ id: 'contact', label: 'Kontakto' },
 			],
 			ariaLabel: 'Cxefa navigado',
 			languageLabel: 'Lingvo',
+			themeLabel: 'Ŝanĝi etoson',
 		},
 		home: {
-			title: 'Jonás Perusquía Morales',
+			title: SITE.name,
 			role: 'ServiceNow-Disvolvisto kaj Teknika Gvidanto',
-			subtitle: 'Ĉefo pri Teknologio (CTO) @ Blueway Group',
+			subtitle: `Ĉefo pri Teknologio (CTO) @ ${SITE.employer}`,
 			description:
 				'Mi gvidas IT- kaj ServiceNow-konsultadon ĉe Blueway Group — arkitekturo, efektivigo kaj konsilado — kun pli ol 8 jaroj da plen-staka disvolvigo, nubaj projektoj kaj magistro pri Aplika Datumscienco.',
 			ctaPrimary: 'Kontaktu min',
@@ -342,8 +316,9 @@ const translations: Record<Language, Translations> = {
 				'ServiceNow-disvolvisto kaj teknika gvidanto kun praktika sperto pri ServiceNow-personaligita disvolvigo kaj konsultado depost 2018. Hodiaŭ mi estas Ĉefo pri Teknologio (CTO) ĉe Blueway Group, gvidante IT- kaj ServiceNow-konsultadon — arkitekturo, efektivigo kaj konsilado — por klientoj.',
 				'Antaŭ Blueway mi konstruis ServiceNow-personaĵojn kaj kromaĵojn por entreprenaj klientoj ĉe Concentrix Catalyst, ProKarma kaj Gamma Partners, kaj poste gvidis liveradon kaj dungis ServiceNow-disvolvistojn ĉe Enerlinq Innovations. Dumvoje: pli ol 8 jaroj da plen-staka reteja disvolvigo, nubaj projektoj por reto, poŝaparatoj kaj labortablo, kaj magistro pri Aplika Datumscienco.',
 				'Memlerna kaj nature problem-solvanta, mi fiksas teknikan direkton, estras projektojn de komenco ĝis fino kaj konstruas kunlaborajn teamojn, kie dividi scion estas la kutimo.',
-				'Ekster la ekrano, mi trovas ekvilibron en muziko, sportoj kaj kvalita tempo kun mia familio.',
 			],
+			closing:
+				'Ekster la ekrano, mi trovas ekvilibron en muziko, sportoj kaj kvalita tempo kun mia familio.',
 		},
 		skills: {
 			title: 'Kapabloj & Sperto',

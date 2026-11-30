@@ -1,14 +1,5 @@
 ---
 import PortfolioListing from '@/components/PortfolioListing.astro'
-import Layout from '@/layouts/Layout.astro'
-import { getTranslations } from '@/utils/i18n'
-import { getPageSEO } from '@/utils/seo'
-
-const language = 'eo'
-const translations = getTranslations(language)
-const seoConfig = getPageSEO('portfolio', language)
 ---
 
-<Layout {...seoConfig} language={language} navigation={translations.navigation} footer={translations.footer}>
-  <PortfolioListing language={language} />
-</Layout>
+<PortfolioListing language="eo" />

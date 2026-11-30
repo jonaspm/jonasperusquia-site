@@ -1,0 +1,32 @@
+---
+import socialNetworks from '@/assets/data/social-networks.json'
+import { FEATURED_SOCIALS } from '@/config/contact'
+
+interface Props {
+	emailLabel: string
+	class?: string
+}
+
+const {
+	emailLabel,
+	class: className = 'flex gap-4 justify-center lg:justify-start',
+} = Astro.props
+
+const iconById = new Map(
+	socialNetworks.map((social) => [social.id, social.image]),
+)
+---
+
+<div class={className}>
+  {FEATURED_SOCIALS.map((social) => (
+    <a
+      aria-label={social.id === 'email' ? emailLabel : social.name}
+      href={social.href}
+      class="text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300 transition-all hover:scale-110"
+    >
+      <div class="h-6 w-6">
+        <Fragment set:html={iconById.get(social.id) ?? ''} />
+      </div>
+    </a>
+  ))}
+</div>

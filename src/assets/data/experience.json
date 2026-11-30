@@ -1,6 +1,5 @@
 [
 	{
-		"id": "blueway-group",
 		"company": "Blueway Group",
 		"title": {
 			"en": "Chief Technology Officer",
@@ -34,7 +33,6 @@
 		]
 	},
 	{
-		"id": "enerlinq",
 		"company": "Enerlinq Innovations",
 		"title": {
 			"en": "Chief Technology Officer",
@@ -64,7 +62,6 @@
 		]
 	},
 	{
-		"id": "concentrix-catalyst",
 		"company": "Concentrix Catalyst",
 		"title": {
 			"en": "Senior Software Associate",
@@ -98,7 +95,6 @@
 		]
 	},
 	{
-		"id": "prokarma",
 		"company": "ProKarma",
 		"title": {
 			"en": "Software Associate",
@@ -131,7 +127,6 @@
 		]
 	},
 	{
-		"id": "gamma-partners",
 		"company": "Gamma Partners",
 		"title": {
 			"en": "Software Developer",
@@ -164,7 +159,6 @@
 		]
 	},
 	{
-		"id": "black-labs",
 		"company": "Black Labs",
 		"title": {
 			"en": "Student Intern",

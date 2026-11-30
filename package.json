@@ -4,13 +4,17 @@
 	"version": "1.0.0",
 	"scripts": {
 		"dev": "astro dev",
-		"build": "astro build",
+		"build": "astro check && astro build",
 		"cloudflare": "bun install --frozen-lockfile && bun run build && wrangler deploy",
 		"deploy": "bun run build && wrangler deploy",
 		"preview": "astro preview",
 		"seed:validate": "emdash seed seed/seed.json --validate",
 		"db:export": "wrangler d1 export DB --remote --output=./backups/d1-export.sql",
-		"astro": "astro"
+		"astro": "astro",
+		"lint": "biome check",
+		"format": "biome check --write",
+		"typecheck": "astro check",
+		"check": "bun run typecheck && bun run lint && bun run seed:validate"
 	},
 	"dependencies": {
 		"@astrojs/cloudflare": "14.3.4",
@@ -27,6 +31,7 @@
 		"wrangler": "^4.125.0"
 	},
 	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
 		"@astrojs/ts-plugin": "1.10.12",
 		"@biomejs/biome": "^2.5.15",
 		"@material-symbols/font-400": "^0.47.6",
@@ -36,11 +41,11 @@
 		"@types/react-dom": "^19.3.0",
 		"astro-mcp": "^0.4.2",
 		"gsap": "^3.15.0",
-		"tailwindcss": "^4.3.3"
+		"tailwindcss": "^4.3.3",
+		"typescript": "6"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome",
-		"@parcel/watcher",
 		"@tailwindcss/oxide",
 		"esbuild",
 		"sharp"
@@ -49,7 +54,7 @@
 		"node": "^24.20.0",
 		"bun": "^1.4.3"
 	},
-	"packageManager": "bun@1.4.2",
+	"packageManager": "bun@1.4.3",
 	"emdash": {
 		"seed": "seed/seed.json"
 	}

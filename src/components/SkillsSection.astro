@@ -1,7 +1,7 @@
 ---
 import skills from '@/assets/data/skills.json'
-import type { Language } from '@/utils/i18n'
-import { pick } from '@/utils/resume'
+import type { Language } from '@/config/site'
+import { pick, type SkillGroup } from '@/utils/resume'
 
 interface Props {
 	title: string
@@ -48,7 +48,6 @@ const accents = {
 		pill: 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-200 dark:border-amber-500/25 dark:hover:bg-amber-500/20',
 		count: 'bg-amber-500/10 text-amber-600 dark:text-amber-300',
 	},
-	// 5th resume category (Business Platforms & AI) — secondary accent.
 	gold: {
 		icon: 'bg-gold-500/10 text-gold-700 dark:text-gold-200 ring-gold-500/20',
 		bar: 'from-gold-300 to-amber-400',
@@ -69,37 +68,42 @@ const accents = {
 
 type Accent = keyof typeof accents
 
-// `skills` entries are `string | LocalizedString` (proper nouns stay plain,
-// phrase-like skills translate) — resolve group names and pill labels alike
-// via `pick()`.
-const groups = skills.map((group) => ({
+function classesFor(accent: string) {
+	if (!(accent in accents)) {
+		throw new Error(`Unknown skills accent: ${accent}`)
+	}
+	return accents[accent as Accent]
+}
+
+const skillGroups: SkillGroup[] = skills
+const groups = skillGroups.map((group) => ({
 	...group,
 	label: pick(group.name, language),
 	skills: group.skills.map((skill) => pick(skill, language)),
-	classes: accents[group.accent as Accent] ?? accents.sky,
+	classes: classesFor(group.accent),
 }))
 ---
 
-<section id="skills" class="py-8 scroll-mt-20 opacity-0">
-  <h2 class="mb-12 text-center font-display text-3xl font-semibold tracking-tight text-grayblue-900 dark:text-grayblue-100 gsap-fade-up transition-colors duration-300">{title}</h2>
+<section id="skills" class="py-8 scroll-mt-20">
+  <h2 class="mb-12 text-center font-display text-3xl font-semibold tracking-tight text-grayblue-900 dark:text-grayblue-100 gsap-fade-up transition-colors ">{title}</h2>
   <div class="grid gap-6 md:grid-cols-2">
     {groups.map((group) => (
-      <div class={`skill-card relative overflow-hidden rounded-card bg-white/80 dark:bg-grayblue-800/70 backdrop-blur-sm border border-grayblue-200/80 dark:border-grayblue-700/60 p-6 shadow-soft flex flex-col gap-4 transition-[transform,box-shadow,border-color] duration-300 ease-out-soft hover:shadow-lift hover:-translate-y-1 ${group.classes.card}`}>
+      <div class={`skill-card relative overflow-hidden card-surface flex flex-col gap-4 card-interactive ${group.classes.card}`}>
         <span class={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${group.classes.bar}`} aria-hidden="true"></span>
         <div class="flex items-center gap-3">
-          <span class={`shrink-0 grid place-items-center size-10 rounded-lg ring-1 transition-colors duration-300 ${group.classes.icon}`} aria-hidden="true">
+          <span class={`shrink-0 grid place-items-center size-10 rounded-lg ring-1 transition-colors ${group.classes.icon}`} aria-hidden="true">
             <span class="material-symbols-rounded text-xl">{group.icon}</span>
           </span>
-          <h3 class={`text-lg font-semibold leading-tight transition-colors duration-300 ${group.classes.heading}`}>
+          <h3 class={`text-lg font-semibold leading-tight transition-colors ${group.classes.heading}`}>
             {group.label}
           </h3>
-          <span class={`ml-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums transition-colors duration-300 ${group.classes.count}`}>
+          <span class={`ml-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium tabular-nums transition-colors ${group.classes.count}`}>
             {group.skills.length}
           </span>
         </div>
         <ul class="flex flex-wrap gap-2">
           {group.skills.map((skill) => (
-            <li class={`rounded-full border px-3 py-1 text-sm font-medium wrap-break-word hyphens-auto transition-colors duration-300 ${group.classes.pill}`}>
+            <li class={`rounded-full border px-3 py-1 text-sm font-medium wrap-break-word hyphens-auto transition-colors ${group.classes.pill}`}>
               {skill}
             </li>
           ))}

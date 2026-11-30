@@ -1,109 +1,60 @@
 ---
+import AmbientBackground from '@/components/AmbientBackground.astro'
+import Analytics from '@/components/Analytics.astro'
+import Navigation from '@/components/Navigation.astro'
+import SEOManager from '@/components/SEOManager.astro'
+import { type Language, SITE } from '@/config/site'
+import themeScript from '@/scripts/theme.js?raw'
 import type { Translations } from '@/utils/i18n'
+import type { SEOConfig } from '@/utils/seo-types'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/instrument-sans'
+import '@/styles/global.css'
+import { ClientRouter } from 'astro:transitions'
 
-export interface Props {
-	title?: string
-	description?: string
-	keywords?: string[]
-	image?: string
-	imageAlt?: string
-	type?: 'website' | 'article' | 'profile'
-	author?: string
-	publishedTime?: string
-	modifiedTime?: string
-	section?: string
-	tags?: string[]
-	twitterHandle?: string
-	robots?: string
-	canonical?: string
-	siteName?: string
-	locale?: string
-	structuredData?: Record<string, any>
-	language?: 'en' | 'es' | 'eo'
+export interface Props extends SEOConfig {
+	language?: Language
 	navigation?: Translations['navigation']
 	footer?: string
 }
 
 const {
-	title = 'Jonas Perusquia Morales',
+	title = SITE.name,
 	language = 'en',
 	navigation,
 	footer = 'Made with love from Chihuahua, Mexico.',
 	...seoProps
 } = Astro.props
-
-// Self-hosted webfonts as Vite side-effect imports (robust with the Tailwind
-// v4 Vite plugin; no third-party font request at runtime). Import order puts
-// `global.css` last so theme tokens win over the font packages' base styles.
-import '@fontsource-variable/fraunces'
-import '@fontsource-variable/instrument-sans'
-import '@/styles/global.css'
-import { ClientRouter } from 'astro:transitions'
-import AmbientBackground from '@/components/AmbientBackground.astro'
-import Analytics from '@/components/Analytics.astro'
-import Navigation from '@/components/Navigation.astro'
-import SEOManager from '@/components/SEOManager.astro'
 ---
 
 <!doctype html>
-<!-- Dead `bg-cover bg-center bg-no-repeat bg-fixed` classes removed: no
-    background was ever set for them. Body keeps the base paint. -->
 <html lang={language} class="min-h-dvh">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Theme initialization script (must be inline to prevent FOUC) -->
-    <script is:inline>
-      // Prevent flash of unstyled content (FOUC) by setting theme immediately
-      (function applyPreferredTheme() {
-        const savedTheme = localStorage.getItem("theme-preference");
-        const systemPrefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)",
-        ).matches;
-        const theme = savedTheme || (systemPrefersDark ? "dark" : "light");
+    <script is:inline set:html={themeScript} />
 
-        if (theme === "dark") {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
-      })();
-    </script>
-
-    <!-- FAVICON -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-
-    <!-- MANIFEST -->
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- SEO Manager -->
-    <SEOManager title={title} language={language} {...seoProps} />
-
-    <!-- Analytics -->
+    <SEOManager {...seoProps} title={title} />
     <Analytics />
-
-    <!-- Animations -->
     <script src="@/scripts/gsap-animations.js"></script>
-
-    <!-- View Transitions -->
     <ClientRouter />
   </head>
   <body
-    class="min-h-screen h-full bg-white dark:bg-grayblue-900 text-grayblue-900 dark:text-grayblue-100 transition-colors duration-300"
+    class="min-h-screen h-full bg-white dark:bg-grayblue-900 text-grayblue-900 dark:text-grayblue-100 transition-colors "
   >
-    {/* Decorative aurora/grain layer; main + footer stack above it (z-10). */}
     <AmbientBackground />
     {navigation && <Navigation transition:name="navigation" transition:persist currentLanguage={language} navigation={navigation} />}
-    {/* No `role="main"` — implicit on `<main>`. */}
     <main id="main" class="relative z-10 max-w-7xl mx-auto px-6 pt-14 xs:pt-20">
       <slot />
     </main>
-    {/* No `role="contentinfo"` — implicit on `<footer>`. */}
     <footer
-      class="relative z-10 bg-transparent border-t border-grayblue-200/70 dark:border-grayblue-700/50 py-6 text-center text-sm text-grayblue-600 dark:text-grayblue-400 transition-colors duration-300"
+      class="relative z-10 bg-transparent border-t border-grayblue-200/70 dark:border-grayblue-700/50 py-6 text-center text-sm text-grayblue-600 dark:text-grayblue-400 transition-colors "
     >
       <p>{footer}</p>
     </footer>
