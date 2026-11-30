@@ -1,9 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "jonasperusquia-com",
-	// Custom entry: the Astro CF server handler + EmDash's scheduled() sweep.
-	// The adapter's config customizer respects a user-supplied `main`
-	// (`main: config.main ?? "@astrojs/cloudflare/entrypoints/server"`).
+	// Astro server handler plus EmDash's scheduled sweep.
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
@@ -34,7 +32,5 @@
 		{ "pattern": "jonasperusquia.com", "custom_domain": true },
 		{ "pattern": "www.jonasperusquia.com", "custom_domain": true }
 	],
-	// Optional: run the isolate near D1's region. Safe to omit.
-	"placement": { "mode": "targeted" },
 	"observability": { "enabled": true }
 }

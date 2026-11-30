@@ -1,0 +1,26 @@
+---
+import { LANGUAGE_METADATA, LANGUAGES, type Language } from '@/config/site'
+import { pathForLanguage } from '@/utils/routes'
+
+interface Props {
+	currentLanguage: Language
+	currentPath: string
+	ariaLabel: string
+}
+
+const { currentLanguage, currentPath, ariaLabel } = Astro.props
+const currentUrl = new URL(currentPath, Astro.url.origin)
+---
+
+<select
+  class="text-xs bg-transparent border-none cursor-pointer uppercase tracking-wider text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300 transition-colors focus:outline-none appearance-none pr-4 bg-[length:8px] bg-[right_0_center] bg-no-repeat"
+  style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E&quot;)"
+  aria-label={ariaLabel}
+  onchange="window.location = this.value + window.location.hash"
+>
+  {LANGUAGES.map((language) => (
+    <option value={pathForLanguage(currentUrl, language)} selected={language === currentLanguage}>
+      {LANGUAGE_METADATA[language].label}
+    </option>
+  ))}
+</select>

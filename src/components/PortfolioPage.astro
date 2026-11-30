@@ -1,5 +1,4 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
 import BioSection from '@/components/BioSection.astro'
 import ContactSection from '@/components/ContactSection.astro'
 import CredentialsSection from '@/components/CredentialsSection.astro'
@@ -7,13 +6,11 @@ import ExperienceSection from '@/components/ExperienceSection.astro'
 import HomeSection from '@/components/HomeSection.astro'
 import ProjectsSection from '@/components/ProjectsSection.astro'
 import SkillsSection from '@/components/SkillsSection.astro'
+import type { Language } from '@/config/site'
 import Layout from '@/layouts/Layout.astro'
-import {
-	listPosts,
-	toPostViewModel,
-	toProjectViewModel,
-} from '@/utils/emdash-posts'
-import { getTranslations, type Language } from '@/utils/i18n'
+import { listProjectViewModels } from '@/utils/emdash-posts'
+import { getTranslations } from '@/utils/i18n'
+import { portfolioPath } from '@/utils/routes'
 import { getPageSEO } from '@/utils/seo'
 
 export interface Props {
@@ -23,24 +20,19 @@ export interface Props {
 const { language } = Astro.props
 const translations = getTranslations(language)
 
-// Posts come from EmDash (already sorted by `sort_order`); classify through
-// the view-model mapper so home and listing agree on malformed rows, then map
-// the surviving entries to project cards.
-const projects = (await listPosts(language))
-	.filter((entry) => toPostViewModel(entry).category === 'project')
-	.map((entry) => toProjectViewModel(entry))
+const projects = await listProjectViewModels(language)
 
 const seoConfig = getPageSEO('home', language)
-const portfolioUrl = getRelativeLocaleUrl(language, 'portfolio')
+const portfolioUrl = portfolioPath(language)
 ---
 
 <Layout {...seoConfig} language={language} navigation={translations.navigation} footer={translations.footer}>
   <div class="flex flex-col gap-y-18">
-    <HomeSection content={translations.home} portfolioUrl={portfolioUrl} />
+    <HomeSection content={translations.home} portfolioUrl={portfolioUrl} emailLabel={translations.contact.emailLabel} />
     <BioSection content={translations.bio} />
     <SkillsSection title={translations.skills.title} language={language} />
     <ExperienceSection title={translations.experience.title} presentLabel={translations.experience.present} language={language} />
-    <CredentialsSection title={translations.credentials.title} labels={translations.credentials} language={language} />
+    <CredentialsSection labels={translations.credentials} language={language} />
     <ProjectsSection title={translations.projects.title} projects={projects} viewAllHref={portfolioUrl} viewAllLabel={translations.portfolio.title} language={language} externalLabel={translations.projects.external} />
     <ContactSection content={translations.contact} />
   </div>

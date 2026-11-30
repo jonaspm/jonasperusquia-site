@@ -1,281 +1,164 @@
-# SEO Manager Documentation
+# SEO Manager documentation
 
-The SEO Manager component provides comprehensive SEO functionality for your Astro v5 website, handling meta tags, Open Graph, Twitter Cards, and structured data.
+SEO is code-owned. `src/utils/seo.ts` builds localized `SEOConfig` objects, `src/components/SEOManager.astro` renders the head tags, and `src/layouts/Layout.astro` forwards SEO props. EmDash SEO fields are not enabled or read.
 
-## Features
+## Public API
 
-- ✅ Primary meta tags (title, description, keywords, author, robots)
-- ✅ Open Graph meta tags for Facebook and other social platforms
-- ✅ Twitter Card meta tags
-- ✅ Structured data (JSON-LD) for search engines
-- ✅ Canonical URLs
-- ✅ Article-specific meta tags for blog posts
-- ✅ Automatic absolute URL generation
-- ✅ TypeScript support with full type safety
+The current exports and signatures are:
 
-## Quick Start
+```ts
+getPageSEO(page: 'home' | 'portfolio', language: Language): SEOConfig
+getPostSEO(post: PostViewModel, language: Language): SEOConfig
+getNotFoundSEO(language: Language): SEOConfig
+serializeStructuredData(data: Record<string, unknown>): string
+```
 
-### 1. Basic Usage
+`Language` is `'en' | 'es' | 'eo'` from `src/config/site.ts`. `PostViewModel` is defined in `src/utils/view-models.ts`. There is no exported `mergeSEOConfig`; use object spread when overriding a generated config.
+
+## Page wiring
+
+| Page | Helper | Current behavior |
+| --- | --- | --- |
+| Home | `getPageSEO('home', language)` | Localized profile metadata, self-canonical, locale alternates, and `Person` JSON-LD. |
+| Portfolio listing | `getPageSEO('portfolio', language)` | Localized website metadata, self-canonical, and locale alternates. |
+| Post detail | `getPostSEO(post, language)` | Uses the post title and summary. Articles get `type: 'article'`; projects use `type: 'website'`. |
+| Not found | `getNotFoundSEO(language)` | Localized 404 metadata with `robots: 'noindex, follow'` and no alternates. |
+
+Typical usage:
 
 ```astro
 ---
-import Layout from "@/layouts/Layout.astro";
+import Layout from '@/layouts/Layout.astro'
+import type { Language } from '@/config/site'
+import { getPageSEO } from '@/utils/seo'
 
-const seoConfig = {
-  title: "My Page Title",
-  description: "My page description",
-  keywords: ["keyword1", "keyword2", "keyword3"]
-};
+const language: Language = 'es'
+const seo = getPageSEO('portfolio', language)
 ---
 
-<Layout {...seoConfig}>
-  <main>
-    <!-- Your page content -->
-  </main>
+<Layout {...seo} language={language}>
+  <!-- Page content -->
 </Layout>
 ```
 
-### 2. Using Predefined Page Configurations
+Detail pages do not call `getPageSEO('portfolio', language)`. Each `[slug].astro` wrapper loads a `PostViewModel` with `getPost(language, slug)`, rewrites missing or unpublished posts to `/404`, and passes the post to `PostDetail`, which calls `getPostSEO(post, language)`.
+
+## SEOConfig options
+
+All fields are optional; the page helpers supply localized defaults.
+
+| Group | Fields |
+| --- | --- |
+| Core | `title`, `description`, `keywords`, `author`, `robots`, `canonical`, `siteName`, `locale` |
+| Social | `type` (`'website' | 'article' | 'profile'`), `image`, `imageAlt`, `twitterHandle` |
+| Article | `publishedTime`, `modifiedTime`, `section`, `tags` |
+| Advanced | `structuredData`, `alternates` |
+
+`SEOManager` renders title, description, keywords, author, robots, canonical, Open Graph, Twitter Card, and article-specific tags. Article tags are emitted only when `type === 'article'` and the corresponding value exists.
+
+`getPostSEO` maps `post.date` to `publishedTime`, `post.modified` to `modifiedTime`, `post.category` to `section`, and `post.skills` to `tags`. It uses the post media URL when `src` is available and otherwise keeps the bundled profile portrait. It does not generate `Article` JSON-LD.
+
+## Canonical URLs and hreflang
+
+Route paths come from `src/utils/routes.ts`:
+
+- `localePath(language)` builds a home path.
+- `portfolioPath(language)` builds a listing path.
+- `portfolioDetailPath(language, slug)` builds a detail path.
+
+For a detail page, the canonical is the current language's detail URL. For example, the English `enerlinq` page uses:
+
+```text
+canonical: https://jonasperusquia.com/portfolio/enerlinq
+```
+
+Every detail page also emits alternates for all configured languages plus `x-default`:
+
+```html
+<link rel="alternate" hreflang="en" href="https://jonasperusquia.com/portfolio/enerlinq">
+<link rel="alternate" hreflang="es" href="https://jonasperusquia.com/es/portfolio/enerlinq">
+<link rel="alternate" hreflang="eo" href="https://jonasperusquia.com/eo/portfolio/enerlinq">
+<link rel="alternate" hreflang="x-default" href="https://jonasperusquia.com/portfolio/enerlinq">
+```
+
+The Spanish and Esperanto pages use their own URL as canonical while emitting the same alternate set. Alternate URLs are generated from the slug for every configured language; they are **not** filtered by translation availability. Listings may show English fallback content, and detail lookup uses EmDash's configured English fallback, but the hreflang set remains locale-complete.
+
+`SEOManager` resolves canonical, alternate, and image paths against `Astro.site`, falling back to `SITE_ORIGIN`. Open Graph and Twitter `url` use the current `Astro.url.href`, not the canonical prop.
+
+The 404 helper sets no explicit canonical. `SEOManager` therefore falls back to the current pathname. The 404 route supplies `noindex, follow` and an empty alternate list.
+
+`src/pages/sitemap.xml.ts` follows the same route builders. It reads published English posts and emits home, listing, and detail URLs for all three languages with `x-default`. `src/pages/robots.txt.ts` points to the absolute sitemap URL. Keep these project-owned routes; duplicate `public/sitemap.xml` or `public/robots.txt` files would shadow them.
+
+## Structured data and safe JSON-LD
+
+The home helper supplies a `Person` object. Portfolio and detail helpers do not supply structured data automatically. Pass a custom object through `structuredData` when needed:
 
 ```astro
 ---
-import Layout from "@/layouts/Layout.astro";
-import { getPageSEO } from "@/utils/seo";
+import Layout from '@/layouts/Layout.astro'
+import type { Language } from '@/config/site'
+import { getPageSEO } from '@/utils/seo'
 
-const seoConfig = getPageSEO('home'); // or 'about', 'projects', 'contact'
----
-
-<Layout {...seoConfig}>
-  <!-- Your content -->
-</Layout>
-```
-
-### 3. Custom Configuration with Merge
-
-```astro
----
-import Layout from "@/layouts/Layout.astro";
-import { mergeSEOConfig } from "@/utils/seo";
-
-const seoConfig = mergeSEOConfig({
-  title: "Custom Page Title",
-  description: "Custom description for this specific page",
-  keywords: ["custom", "keywords"]
-});
----
-
-<Layout {...seoConfig}>
-  <!-- Your content -->
-</Layout>
-```
-
-## Configuration Options
-
-All options are optional and have sensible defaults:
-
-### Basic Options
-
-- `title`: Page title (string)
-- `description`: Page description (string)
-- `keywords`: Array of keywords (string[])
-- `author`: Content author (string)
-- `robots`: Robot instructions (string, default: "index, follow")
-- `canonical`: Canonical URL (string)
-
-### Social Media Options
-
-- `image`: Social media image URL (string)
-- `imageAlt`: Alt text for social media image (string)
-- `twitterHandle`: Twitter handle (string, e.g., "@username")
-- `siteName`: Site name for Open Graph (string)
-- `locale`: Content locale (string, default: "en_US")
-
-### Content Type Options
-
-- `type`: Content type - "website", "article", or "profile" (default: "website")
-- `section`: Content section for articles (string)
-- `tags`: Tags for articles (string[])
-- `publishedTime`: Publication date for articles (ISO string)
-- `modifiedTime`: Last modified date for articles (ISO string)
-
-### Advanced Options
-
-- `structuredData`: Custom structured data object (Record<string, any>)
-
-## Page Type Examples
-
-### Website/Homepage
-
-```astro
----
-const seoConfig = {
-  title: "My Website - Welcome",
-  description: "Welcome to my personal website",
-  type: "website",
-  image: "/home-banner.jpg"
-};
----
-```
-
-### Blog Article
-
-```astro
----
-const seoConfig = {
-  title: "How to Build Better Websites",
-  description: "A comprehensive guide to modern web development",
-  type: "article",
-  section: "Web Development",
-  tags: ["HTML", "CSS", "JavaScript"],
-  publishedTime: "2024-01-15T10:00:00Z",
-  modifiedTime: "2024-01-16T14:30:00Z",
-  image: "/blog/web-development.jpg"
-};
----
-```
-
-### Profile Page
-
-```astro
----
-const seoConfig = {
-  title: "About John Doe - Web Developer",
-  description: "Learn about John Doe's journey in web development",
-  type: "profile",
-  image: "/profile.jpg"
-};
----
-```
-
-## Structured Data
-
-The SEO Manager automatically generates appropriate structured data based on the content type:
-
-### Person (Profile/Homepage)
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Jonas Perusquia Morales",
-  "jobTitle": "Chief Technology Officer",
-  "description": "...",
-  "url": "https://jonasperusquia.com",
-  "image": "/profile.png",
-  "sameAs": ["..."],
-  "worksFor": {...},
-  "knowsAbout": [...]
-}
-```
-
-### Article (Blog Posts)
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Article Title",
-  "description": "Article description",
-  "image": "/article-image.jpg",
-  "datePublished": "2024-01-15T10:00:00Z",
-  "dateModified": "2024-01-15T10:00:00Z",
-  "author": {...},
-  "publisher": {...}
-}
-```
-
-### Custom Structured Data
-
-You can provide your own structured data:
-
-```astro
----
-const seoConfig = {
-  title: "My Product Page",
+const language: Language = 'en'
+const seo = {
+  ...getPageSEO('portfolio', language),
   structuredData: {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": "My Product",
-    "description": "Product description",
-    "offers": {
-      "@type": "Offer",
-      "price": "99.99",
-      "priceCurrency": "USD"
-    }
-  }
-};
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Portfolio',
+    url: 'https://jonasperusquia.com/portfolio/',
+  },
+}
 ---
+
+<Layout {...seo} language={language}>
+  <!-- Page content -->
+</Layout>
 ```
 
-## Best Practices
+`SEOManager` serializes the object with `serializeStructuredData` and renders it using an inline `application/ld+json` script. The serializer escapes `<`, `>`, `&`, U+2028, and U+2029 so content cannot terminate the script element or introduce invalid JavaScript line separators.
 
-### 1. Title Tags
-- Keep titles under 60 characters
-- Include primary keywords naturally
-- Make each page title unique
-- Use descriptive, compelling language
+If rendering JSON-LD outside `SEOManager`, use the same safe pattern:
 
-### 2. Meta Descriptions
-- Keep descriptions between 150-160 characters
-- Include primary and secondary keywords
-- Write compelling copy that encourages clicks
-- Make each description unique
-
-### 3. Keywords
-- Use 3-10 relevant keywords per page
-- Focus on long-tail keywords
-- Include variations and synonyms
-- Don't keyword stuff
-
-### 4. Images
-- Use high-quality images (1200x630px for social media)
-- Include descriptive alt text
-- Optimize file sizes for performance
-- Use absolute URLs
-
-### 5. URLs
-- Use clean, descriptive URLs
-- Include primary keywords in URLs
-- Avoid special characters and numbers
-- Keep URLs under 100 characters
-
-## Validation
-
-You can validate your SEO implementation using these tools:
-
-- [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/)
-- [Twitter Card Validator](https://cards-dev.twitter.com/validator)
-- [Google Rich Results Test](https://search.google.com/test/rich-results)
-- [SEO Site Checkup](https://seositecheckup.com/)
-
-## Examples in This Project
-
-- **Homepage**: Uses profile-type structured data with personal information
-- **Blog Post**: Demonstrates article-type SEO with publication dates and tags
-- **Custom Pages**: Shows how to merge configurations for specific needs
-
-## File Structure
-
-```
-src/
-├── components/
-│   └── SEOManager.astro        # Main SEO component
-├── layouts/
-│   └── Layout.astro            # Updated to use SEOManager
-├── utils/
-│   └── seo.ts                  # SEO utility functions and configs
-└── pages/
-    ├── index.astro             # Homepage with SEO
-    └── example-blog-post.astro # Article example
+```astro
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={serializeStructuredData(structuredData)}
+/>
 ```
 
-## Migration from Hardcoded SEO
+Do not put raw `JSON.stringify(...)` output into `set:html`, and do not interpolate CMS text directly into a script. Keep structured data JSON-serializable and validate the parsed result after changes.
 
-If you're migrating from hardcoded meta tags:
+## Verification checklist
 
-1. Remove existing meta tags from your layout
-2. Import and use the SEOManager component
-3. Move SEO data to the page level or utility functions
-4. Test with the validation tools mentioned above
+For each changed page type, inspect the rendered `<head>` and confirm:
 
-This approach provides much more flexibility and maintainability for your SEO needs!
+- One canonical link points to the intended locale URL.
+- Indexable pages have `en`, `es`, `eo`, and `x-default` alternates; 404 has none and remains `noindex`.
+- Detail canonical and hreflang use `/portfolio/{slug}` with the correct locale prefix.
+- Article-only meta tags appear only for posts with the `article` category.
+- Social images resolve to absolute URLs.
+- JSON-LD parses as JSON and contains no raw `</script>` sequence.
+- `/sitemap.xml` and `/robots.txt` remain project-generated and include the expected routes.
+
+Relevant files:
+
+```text
+src/utils/seo.ts
+src/utils/seo-types.ts
+src/utils/json-ld.ts
+src/utils/routes.ts
+src/utils/media.ts
+src/components/SEOManager.astro
+src/layouts/Layout.astro
+src/components/PortfolioPage.astro
+src/components/PortfolioListing.astro
+src/components/PostDetail.astro
+src/pages/portfolio/[slug].astro
+src/pages/es/portfolio/[slug].astro
+src/pages/eo/portfolio/[slug].astro
+src/pages/404.astro
+src/pages/sitemap.xml.ts
+src/pages/robots.txt.ts
+```

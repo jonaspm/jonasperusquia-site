@@ -1,12 +1,8 @@
 ---
-// Spanish detail route: `/es/portfolio/{slug}`.
-//
-// Data loading and the 404 guard live in the page (not inside PostDetail):
-// `return Astro.rewrite(...)` only works from pages/middleware — a nested
-// component returning a `Response` throws `ResponseSentError` during SSR.
+// Astro.rewrite must run in a route, not a nested component.
 import PostDetail from '@/components/PostDetail.astro'
+import type { Language } from '@/config/site'
 import { getPost } from '@/utils/emdash-posts'
-import type { Language } from '@/utils/i18n'
 
 const language: Language = 'es'
 const slug = Astro.params.slug

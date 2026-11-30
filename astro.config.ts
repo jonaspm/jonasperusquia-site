@@ -5,17 +5,19 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, envField } from 'astro/config'
 import mcp from 'astro-mcp'
 import emdash from 'emdash/astro'
+import {
+	DEFAULT_LANGUAGE,
+	FALLBACK_LANGUAGES,
+	LANGUAGES,
+	SITE_ORIGIN,
+} from '@/config/site'
 
-// https://astro.build/config
 export default defineConfig({
-	site: 'https://jonasperusquia.com',
-	// EmDash content is read through live collections, which require on-demand
-	// rendering (Astro docs: "Requires SSR mode or export const prerender = false").
+	site: SITE_ORIGIN,
+	// EmDash live collections require on-demand rendering.
 	output: 'server',
-	// `imageService: 'compile'` was REMOVED on purpose — see docs/EMDASH_MIGRATION.md §4.3.
-	// With the adapter's default (`cloudflare-binding`) the adapter sets
-	// image.endpoint = "@astrojs/cloudflare/image-transform-endpoint", which is in
-	// EmDash's OVERRIDABLE set, so EmDash installs its own R2-aware endpoint.
+	// Keep the adapter's Cloudflare image service so EmDash can install its
+	// R2-aware transform endpoint.
 	adapter: cloudflare(),
 	env: {
 		schema: {
@@ -23,14 +25,12 @@ export default defineConfig({
 		},
 	},
 	i18n: {
-		locales: ['en', 'es', 'eo'],
-		defaultLocale: 'en',
-		// Informs EmDash's fallback chain (getI18nConfig() reads this from Astro).
-		// The public routes still exist for every locale; this only means "a
-		// missing es/eo translation serves the en entry" at query time.
-		fallback: { es: 'en', eo: 'en' },
+		locales: [...LANGUAGES],
+		defaultLocale: DEFAULT_LANGUAGE,
+		// Missing es/eo content falls back to English without changing routes.
+		fallback: { ...FALLBACK_LANGUAGES },
 		routing: {
-			prefixDefaultLocale: false, // keep: do NOT enable
+			prefixDefaultLocale: false,
 		},
 	},
 	integrations: [
@@ -39,15 +39,9 @@ export default defineConfig({
 		emdash({
 			database: d1({ binding: 'DB' }),
 			storage: r2({ binding: 'MEDIA' }),
-			// Offloads content reads from D1; publish-aware (epoch bump).
-			// defaultTtl also bounds the visibility latency of *scheduled* posts,
-			// which EmDash resolves at query time (no write event fires).
+			// Publish-aware caching also bounds scheduled-post visibility latency.
 			objectCache: kvCache({ binding: 'CACHE', defaultTtl: 300 }),
-			// Canonical origin: passkey rpId, canonical URLs, media remotePatterns.
-			siteUrl: 'https://jonasperusquia.com',
-			allowedOrigins: ['https://www.jonasperusquia.com'],
-			// No `plugins`, no `sandboxed`, no `sandboxRunner`, no `registry`.
-			// Passkey auth (default) — no `auth` adapter.
+			siteUrl: SITE_ORIGIN,
 		}),
 	],
 	server: {

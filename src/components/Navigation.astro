@@ -1,247 +1,164 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n'
-import ThemeToggle from './ThemeToggle.astro'
+import LanguageSelect from '@/components/LanguageSelect.astro'
+import NavigationBrand from '@/components/NavigationBrand.astro'
+import ThemeToggle from '@/components/ThemeToggle.astro'
+import type { Language } from '@/config/site'
+import type { Translations } from '@/utils/i18n'
+import { localePath } from '@/utils/routes'
 
 interface Props {
-	currentLanguage: 'en' | 'es' | 'eo'
-	navigation: {
-		brand: string
-		items: Array<{
-			id: string
-			label: string
-			href?: string
-		}>
-		ariaLabel: string
-		languageLabel: string
-	}
+	currentLanguage: Language
+	navigation: Translations['navigation']
 }
 
 const { currentLanguage, navigation } = Astro.props
 const { brand, items, ariaLabel, languageLabel } = navigation
-const homeUrl = getRelativeLocaleUrl(currentLanguage, '')
-
-const languages = [
-	{ code: 'en', label: 'EN', url: getRelativeLocaleUrl('en', '') },
-	{ code: 'es', label: 'ES', url: getRelativeLocaleUrl('es', '') },
-	{ code: 'eo', label: 'EO', url: getRelativeLocaleUrl('eo', '') },
-]
+const homeUrl = localePath(currentLanguage)
+const currentPath = `${Astro.originPathname}${Astro.url.search}`
+const itemHref = (item: Translations['navigation']['items'][number]) =>
+	item.href ? localePath(currentLanguage, item.href) : `${homeUrl}#${item.id}`
 ---
 
-{/* No `role="banner"` — implicit on top-level `<header>`. */}
 <header
   id="main-header"
   data-main-header
-  class="fixed top-0 left-0 right-0 z-20 bg-white/70 dark:bg-grayblue-900/60 backdrop-blur-xl transition-all duration-300 ease-in-out border-b border-grayblue-200/70 dark:border-grayblue-700/50"
+  class="fixed top-0 left-0 right-0 z-20 bg-white/70 dark:bg-grayblue-900/60 backdrop-blur-xl transition-all border-b border-grayblue-200/70 dark:border-grayblue-700/50"
 >
-  {/* No `role="navigation"` — implicit on `<nav>`. */}
-  <nav
-    aria-label={ariaLabel}
-    class="container mx-auto px-6 py-4"
-  >
-    <!-- Mobile menu button -->
+  <nav aria-label={ariaLabel} class="container mx-auto px-6 py-4">
     <div class="flex items-center justify-between md:hidden">
-      <a
-        href={`${homeUrl}#home`}
-        class="text-grayblue-900 dark:text-grayblue-100 font-display font-semibold text-lg"
-        >{brand.split(" ")[0]}
-        <span class="text-blue-500 dark:text-blue-300"
-          >{brand.split(" ")[1]}</span
-        ></a
-      >
+      <NavigationBrand brand={brand} homeUrl={homeUrl} />
       <div class="flex items-center gap-3">
-        <select
-          class="text-xs bg-transparent border-none cursor-pointer uppercase tracking-wider text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300 transition-colors focus:outline-none appearance-none pr-4 bg-[length:8px] bg-[right_0_center] bg-no-repeat"
-          style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E&quot;)"
-          aria-label={languageLabel}
-          onchange="window.location = this.value"
-        >
-          {languages.map(l => (
-            <option value={l.url} selected={l.code === currentLanguage}>{l.label}</option>
-          ))}
-        </select>
-        <ThemeToggle />
+        <LanguageSelect currentLanguage={currentLanguage} currentPath={currentPath} ariaLabel={languageLabel} />
+        <ThemeToggle label={navigation.themeLabel} />
         <button
           data-mobile-menu-button
           class="text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300 transition-colors focus:outline-none aspect-square"
         >
-          <span
-            class="material-symbols-rounded transition-transform duration-300"
-            data-menu-icon>menu</span
-          >
+          <span class="material-symbols-rounded transition-transform " data-menu-icon>menu</span>
         </button>
       </div>
     </div>
 
-    <!-- Desktop navigation -->
     <div class="hidden md:flex items-center justify-between">
       <div class="flex-1">
-        <a
-          href={`${homeUrl}#home`}
-          class="text-grayblue-900 dark:text-grayblue-100 font-display font-semibold text-lg"
-        >
-          {brand.split(" ")[0]}
-          <span class="text-blue-500 dark:text-blue-300"
-            >{brand.split(" ")[1]}</span
-          >
-        </a>
+        <NavigationBrand brand={brand} homeUrl={homeUrl} />
       </div>
       <ul class="flex justify-center gap-6">
-        {
-          items.map((item) => (
-            <li>
-              <a
-                href={item.href ?? `${homeUrl}#${item.id}`}
-                class="text-sm font-light uppercase tracking-wider transition-colors text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <div class="flex-1 flex justify-end items-center gap-4">
-        <select
-          class="text-xs bg-transparent border-none cursor-pointer uppercase tracking-wider text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300 transition-colors focus:outline-none appearance-none pr-4 bg-[length:8px] bg-[right_0_center] bg-no-repeat"
-          style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E&quot;)"
-          aria-label={languageLabel}
-          onchange="window.location = this.value"
-        >
-          {languages.map(l => (
-            <option value={l.url} selected={l.code === currentLanguage}>{l.label}</option>
-          ))}
-        </select>
-        <ThemeToggle />
-      </div>
-    </div>
-
-    <!-- Mobile navigation menu -->
-    <ul
-      data-mobile-menu
-      class="max-h-0 overflow-hidden md:hidden flex-col flex gap-4 transition-all duration-300 ease-in-out"
-    >
-      {
-        items.map((item) => (
-          <li class="text-center">
+        {items.map((item) => (
+          <li>
             <a
-              href={item.href ?? `${homeUrl}#${item.id}`}
-              data-mobile-menu-link
-              class="block text-sm font-light uppercase tracking-wider transition-colors text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300"
+              href={itemHref(item)}
+              class="text-sm font-light uppercase tracking-wider transition-colors text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300"
             >
               {item.label}
             </a>
           </li>
-        ))
-      }
+        ))}
+      </ul>
+      <div class="flex-1 flex justify-end items-center gap-4">
+        <LanguageSelect currentLanguage={currentLanguage} currentPath={currentPath} ariaLabel={languageLabel} />
+        <ThemeToggle label={navigation.themeLabel} />
+      </div>
+    </div>
+
+    <ul
+      data-mobile-menu
+      class="max-h-0 overflow-hidden md:hidden flex-col flex gap-4 transition-all "
+    >
+      {items.map((item) => (
+        <li class="text-center">
+          <a
+            href={itemHref(item)}
+            data-mobile-menu-link
+            class="block text-sm font-light uppercase tracking-wider transition-colors text-grayblue-600 dark:text-grayblue-300 hover:text-blue-500 dark:hover:text-blue-300"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
     </ul>
   </nav>
 </header>
 
 <script>
+  declare global {
+    interface Window {
+      navigationController?: NavigationController
+    }
+  }
+
   class NavigationController {
-    boundClickHandler: (event: Event) => void;
-    boundScrollHandler: () => void;
-    initialized: boolean;
+    private readonly boundClickHandler: (event: Event) => void
+    private readonly boundScrollHandler: () => void
+    private initialized = false
 
     constructor() {
-      this.boundClickHandler = this.handleDocumentClick.bind(this);
-      this.boundScrollHandler = this.syncHeaderState.bind(this);
-      this.initialized = false;
+      this.boundClickHandler = this.handleDocumentClick.bind(this)
+      this.boundScrollHandler = this.syncHeaderState.bind(this)
     }
 
     init() {
       if (!this.initialized) {
-        document.addEventListener("click", this.boundClickHandler);
-        window.addEventListener("scroll", this.boundScrollHandler, {
-          passive: true,
-        });
-        this.initialized = true;
+        document.addEventListener('click', this.boundClickHandler)
+        window.addEventListener('scroll', this.boundScrollHandler, { passive: true })
+        this.initialized = true
       }
-
-      this.hydrate();
+      this.closeMobileMenu()
+      this.syncHeaderState()
     }
 
-    hydrate() {
-      this.closeMobileMenu();
-      this.syncHeaderState();
-    }
+    private handleDocumentClick(event: Event) {
+      if (!(event.target instanceof Element)) return
 
-    handleDocumentClick(event: Event) {
-      const target = event.target;
-      if (!(target instanceof Element)) {
-        return;
+      if (event.target.closest('[data-mobile-menu-button]')) {
+        this.toggleMobileMenu()
+        return
       }
 
-      const toggleButton = target.closest("[data-mobile-menu-button]");
-      if (toggleButton) {
-        this.toggleMobileMenu();
-        return;
-      }
-
-      const mobileMenuLink = target.closest("[data-mobile-menu-link]");
-      if (mobileMenuLink) {
-        this.closeMobileMenu();
+      if (event.target.closest('[data-mobile-menu-link]')) {
+        this.closeMobileMenu()
       }
     }
 
-    getElements() {
-      const header = document.querySelector("[data-main-header]");
-      const mobileMenu = document.querySelector("[data-mobile-menu]");
-      const menuIcon = document.querySelector("[data-menu-icon]");
-
-      return { header, mobileMenu, menuIcon };
+    private getElements() {
+      return {
+        header: document.querySelector<HTMLElement>('[data-main-header]'),
+        mobileMenu: document.querySelector<HTMLElement>('[data-mobile-menu]'),
+        menuIcon: document.querySelector<HTMLElement>('[data-menu-icon]'),
+      }
     }
 
-    toggleMobileMenu() {
-      const { mobileMenu, menuIcon } = this.getElements();
-      if (!(mobileMenu instanceof HTMLElement) || !(menuIcon instanceof HTMLElement)) {
-        return;
+    private toggleMobileMenu() {
+      const { mobileMenu, menuIcon } = this.getElements()
+      if (!mobileMenu || !menuIcon) return
+
+      if (mobileMenu.classList.contains('max-h-0')) {
+        mobileMenu.classList.remove('max-h-0')
+        mobileMenu.classList.add('max-h-96', 'py-2')
+        menuIcon.textContent = 'close'
+        menuIcon.classList.add('rotate-180')
+        return
       }
 
-      const isClosed = mobileMenu.classList.contains("max-h-0");
-
-      if (isClosed) {
-        mobileMenu.classList.remove("max-h-0");
-        mobileMenu.classList.add("max-h-96", "py-2");
-        menuIcon.textContent = "close";
-        menuIcon.classList.add("rotate-180");
-        return;
-      }
-
-      this.closeMobileMenu();
+      this.closeMobileMenu()
     }
 
-    closeMobileMenu() {
-      const { mobileMenu, menuIcon } = this.getElements();
-      if (!(mobileMenu instanceof HTMLElement) || !(menuIcon instanceof HTMLElement)) {
-        return;
-      }
+    private closeMobileMenu() {
+      const { mobileMenu, menuIcon } = this.getElements()
+      if (!mobileMenu || !menuIcon) return
 
-      mobileMenu.classList.add("max-h-0");
-      mobileMenu.classList.remove("max-h-96", "py-2");
-      menuIcon.textContent = "menu";
-      menuIcon.classList.remove("rotate-180");
+      mobileMenu.classList.add('max-h-0')
+      mobileMenu.classList.remove('max-h-96', 'py-2')
+      menuIcon.textContent = 'menu'
+      menuIcon.classList.remove('rotate-180')
     }
 
-    syncHeaderState() {
-      const { header } = this.getElements();
-      if (!(header instanceof HTMLElement)) {
-        return;
-      }
-
-      // Glass bar gains depth only while scrolled (design §1.4); the base
-      // opacity/blur stay constant so the ambient layer reads through.
-      header.classList.toggle("shadow-soft", window.scrollY > 50);
+    private syncHeaderState() {
+      const { header } = this.getElements()
+      header?.classList.toggle('shadow-soft', window.scrollY > 50)
     }
   }
 
-  // @ts-ignore
-  window.navigationController ||= new NavigationController();
-
-  function initMobileMenu() {
-    // @ts-ignore
-    window.navigationController.init();
-  }
-
-  document.addEventListener("astro:page-load", initMobileMenu);
-
+  window.navigationController ||= new NavigationController()
+  document.addEventListener('astro:page-load', () => window.navigationController?.init())
 </script>
