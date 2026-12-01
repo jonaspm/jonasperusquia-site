@@ -5,7 +5,7 @@ Personal portfolio built with [Astro](https://astro.build), Tailwind CSS, and [E
 ## Tech stack
 
 - **Framework:** Astro 7 SSR (`output: 'server'`)
-- **CMS:** EmDash 1.2 at `/_emdash/admin`, with passkey authentication
+- **CMS:** EmDash 1.6 at `/_emdash/admin`, with passkey authentication
 - **Data:** Cloudflare D1 for CMS records, R2 for media files, and KV for sessions and object caching
 - **Styling:** Tailwind CSS v4
 - **Animations:** GSAP + ScrollTrigger

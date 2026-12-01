@@ -19,7 +19,7 @@ bun run db:export      # D1 backup to backups/ (gitignored)
 | Concern       | Tool                                                      |
 | ------------- | --------------------------------------------------------- |
 | Framework     | Astro 7 (SSR, `output: 'server'`)                         |
-| CMS           | EmDash 1.2 (admin at `/_emdash/admin`)                    |
+| CMS           | EmDash 1.6 (admin at `/_emdash/admin`)                    |
 | Data          | Cloudflare D1 (content) + R2 (media) + KV (object cache)  |
 | Hosting       | Cloudflare Workers (`src/worker.ts` entry)                |
 | Styling       | Tailwind CSS v4 (Vite plugin)                             |
