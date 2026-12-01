@@ -1,6 +1,6 @@
 # EmDash operations runbook
 
-The site currently runs Astro 7 SSR on a Cloudflare Worker with EmDash 1.2, D1, R2, and KV. This document describes how to operate, back up, and roll back that setup.
+The site currently runs Astro 7 SSR on a Cloudflare Worker with EmDash 1.6, D1, R2, and KV. This document describes how to operate, back up, and roll back that setup.
 
 Historically, the project moved from a static Cloudflare Pages deployment with build-time JSON content and bundled post screenshots to Worker-rendered pages with EmDash-managed content and media. The old design questions are resolved; the sections below describe current behavior rather than a pending migration.
 
@@ -57,6 +57,8 @@ Listings query published posts for the requested locale and overlay published En
 ### Media authority
 
 For post images, D1 holds the `MediaValue` and metadata, while R2 holds the bytes. Editors upload or replace images in the admin; no code deploy is needed. `PostImage.astro` uses `emdash/ui`'s `Image`, which requests runtime transforms through `/_image`, lazy-loads by default, and disables the blur-up placeholder.
+
+EmDash 1.6 maintains content media-usage indexes. Migration 094 queues reindexing only for collections with portable-text or blocks fields; this project's `body` field is plain text, so no post-deploy repair is expected. If rich-text fields are added later or the admin reports incomplete media usage, run `bunx emdash media repair-usage --collection posts --json` against the deployed instance using `EMDASH_URL` and `EMDASH_TOKEN` (or stored credentials). Inspect the returned `status`: `partial` and `stale` can still exit with code 0, so do not treat exit code alone as success. Run repairs while content writes are quiet; this is an operator action, not part of deployment.
 
 The profile portrait is a bundled Astro asset at `src/assets/images/profile.png`. It is used by the hero and SEO/social metadata. The six post screenshots retained under `src/assets/images/` are seed/reference sources, not the runtime authority for post images.
 
