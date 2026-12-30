@@ -12,7 +12,61 @@ const { content } = Astro.props
 
 <section id="contact" data-tidycal-contact class="py-8 scroll-mt-20">
   <h2 class="mb-12 text-center font-display text-3xl font-semibold tracking-tight text-grayblue-900 dark:text-grayblue-100 gsap-fade-up transition-colors ">{content.title}</h2>
-  <div class="flex justify-center gsap-fade-up-noreverse">
+  {/* Reserve the booking card footprint in SSR HTML (measured TidyCal embed
+      is ~611–1025px tall with a 500px vendor min-height; ~700px keeps CLS low
+      without overshooting bottom anchors). The manager releases min-height
+      and flips aria-busy once the real embed is sized or a fallback shows. */}
+  <div
+    data-tidycal-wrapper
+    aria-busy="true"
+    class="relative flex min-h-[700px] w-full justify-center gsap-fade-up-noreverse"
+  >
+    {/* Skeleton lives outside [data-tidycal-placeholder] because TidyCal
+        replaces/detaches that node on init. Absolute overlay avoids adding
+        height on top of the loading iframe before it reaches full size. */}
+    <div
+      data-tidycal-skeleton
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 flex flex-col gap-6 rounded-card-lg bg-white/80 dark:bg-grayblue-800/70 backdrop-blur-sm border border-grayblue-200/80 dark:border-grayblue-700/60 p-6 lg:p-8 shadow-soft motion-safe:animate-pulse"
+    >
+      <div class="flex items-center justify-between border-b border-grayblue-200/70 dark:border-grayblue-700/60 pb-4">
+        <div class="space-y-2.5">
+          <div class="h-4 w-36 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+          <div class="h-5 w-52 max-w-[60vw] rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+        </div>
+        <div class="h-8 w-24 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+      </div>
+
+      <div class="grid flex-1 grid-cols-1 gap-6 md:grid-cols-5">
+        <div class="flex flex-col gap-4 md:col-span-3">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-32 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+            <div class="flex gap-2">
+              <div class="h-7 w-7 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+              <div class="h-7 w-7 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2">
+            {Array.from({ length: 7 }).map(() => (
+              <div class="mx-auto h-3 w-4 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+            ))}
+          </div>
+          <div class="grid grid-cols-7 gap-2 sm:gap-3">
+            {Array.from({ length: 35 }).map(() => (
+              <div class="aspect-square max-h-12 w-full rounded-lg bg-grayblue-200 dark:bg-grayblue-700"></div>
+            ))}
+          </div>
+        </div>
+
+        <div class="hidden flex-col gap-3 border-l border-grayblue-200/60 dark:border-grayblue-700/50 pl-6 md:col-span-2 md:flex">
+          <div class="mb-1 h-5 w-28 rounded-full bg-grayblue-200 dark:bg-grayblue-700"></div>
+          {Array.from({ length: 6 }).map(() => (
+            <div class="h-10 w-full rounded-lg bg-grayblue-200 dark:bg-grayblue-700"></div>
+          ))}
+        </div>
+      </div>
+    </div>
+
     <div class="tidycal-embed" data-tidycal-placeholder data-path={CONTACT.bookingPath}></div>
   </div>
 

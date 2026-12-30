@@ -150,7 +150,7 @@ const translations: Record<Language, Translations> = {
 			embedError:
 				"The scheduling widget couldn't load. Use the links below instead.",
 		},
-		footer: 'Made with love from Chihuahua, Mexico.',
+		footer: 'Made with ❤️ from Chihuahua, Mexico.',
 		seo: {
 			home: {
 				title:
@@ -256,7 +256,7 @@ const translations: Record<Language, Translations> = {
 			embedError:
 				'No se pudo cargar el widget de agenda. Usa los enlaces de abajo.',
 		},
-		footer: 'Hecho con amor desde Chihuahua, Mexico.',
+		footer: 'Hecho con ❤️ desde Chihuahua, Mexico.',
 		seo: {
 			home: {
 				title:
@@ -358,7 +358,7 @@ const translations: Record<Language, Translations> = {
 			embedError:
 				'La programeto por planado ne ŝarĝiĝis. Uzu la ligilojn sube.',
 		},
-		footer: 'Farita kun amo el Chihuahua, Meksiko.',
+		footer: 'Farita kun ❤️ el Chihuahua, Meksiko.',
 		seo: {
 			home: {
 				title:

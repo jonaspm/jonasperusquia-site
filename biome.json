@@ -1,8 +1,9 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"files": {
 		"includes": [
 			"**",
+			"!.agents",
 			"!**/emdash-env.d.ts",
 			"!**/.emdash",
 			"!dist",
@@ -13,6 +14,11 @@
 		]
 	},
 	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"markdown": {
+		"formatter": {
+			"enabled": false
+		}
+	},
 	"javascript": {
 		"formatter": {
 			"enabled": true,
