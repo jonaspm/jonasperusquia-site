@@ -1,6 +1,7 @@
 ---
 import AmbientBackground from '@/components/AmbientBackground.astro'
 import Analytics from '@/components/Analytics.astro'
+import ChristmasSnow from '@/components/ChristmasSnow.astro'
 import Navigation from '@/components/Navigation.astro'
 import SEOManager from '@/components/SEOManager.astro'
 import { type Language, SITE } from '@/config/site'
@@ -22,7 +23,7 @@ const {
 	title = SITE.name,
 	language = 'en',
 	navigation,
-	footer = 'Made with love from Chihuahua, Mexico.',
+	footer = 'Made with ❤️ from Chihuahua, Mexico.',
 	...seoProps
 } = Astro.props
 ---
@@ -58,5 +59,7 @@ const {
     >
       <p>{footer}</p>
     </footer>
+    <!-- Temporary Christmas snow effect: remove this component after the holidays -->
+    <ChristmasSnow />
   </body>
 </html>

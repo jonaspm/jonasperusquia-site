@@ -1,6 +1,6 @@
 import { SITE } from '@/config/site'
 
-const email = 'jperusm@outlook.com'
+const email = 'me@jonasperusquia.com'
 const emailHref = `mailto:${email}`
 const bookingPath = 'jperusm/15-minute-meeting'
 const linkedinUrl = 'https://linkedin.com/in/jonaspm'

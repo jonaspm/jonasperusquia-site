@@ -2,20 +2,20 @@
 	"extends": "astro/tsconfigs/base",
 	"include": [".astro/types.d.ts", "**/*"],
 	"exclude": ["dist"],
+	"contentMappers": [
+		{
+			"package": "@astrojs/ts-content-mapper",
+			"extensions": [".astro"]
+		}
+	],
 	"compilerOptions": {
 		"verbatimModuleSyntax": true,
 		"types": ["bun"],
 		"jsx": "react-jsx",
 		"jsxImportSource": "react",
-		"baseUrl": ".",
 		"paths": {
-			"@/*": ["src/*"]
+			"@/*": ["./src/*"]
 		},
-		"module": "Preserve",
-		"plugins": [
-			{
-				"name": "@astrojs/ts-plugin"
-			}
-		]
+		"module": "Preserve"
 	}
 }
