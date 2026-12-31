@@ -19,6 +19,7 @@ type NullablePostData = {
 type PostEntryData = Omit<NullablePostData, 'image'> & {
 	title: string
 	image?: MediaValue | string | null
+	video_url?: string | null
 	locale?: string | null
 }
 
@@ -99,6 +100,7 @@ function toPostViewModel(entry: ContentEntry<PostEntryData>): PostViewModel {
 		title: data.title,
 		category: categoryOf(entry),
 		url: data.url ?? undefined,
+		videoUrl: data.video_url?.trim() || undefined,
 		media: postMedia(entry),
 		date: isoDate(data.date),
 		modified: isoDate(data.updatedAt),

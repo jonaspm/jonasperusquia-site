@@ -7,6 +7,7 @@ export interface PostViewModel {
 	title: string
 	category: Category
 	url?: string
+	videoUrl?: string
 	media: MediaValue | null
 	date?: string
 	modified?: string
