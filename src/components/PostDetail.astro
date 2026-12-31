@@ -20,7 +20,15 @@ const { post, language } = Astro.props
 const translations = getTranslations(language)
 const portfolioUrl = portfolioPath(language)
 const seoConfig = getPostSEO(post, language)
-const posterSrc = post.media && 'src' in post.media ? post.media.src : undefined
+const storageKey =
+	post.media && 'meta' in post.media && post.media.meta && 'storageKey' in post.media.meta
+		? String(post.media.meta.storageKey)
+		: undefined
+const posterSrc = storageKey
+	? `/_emdash/api/media/file/${storageKey}`
+	: post.media && 'src' in post.media
+		? post.media.src
+		: undefined
 const bodyHtml = renderMarkdown(post.body)
 ---
 
